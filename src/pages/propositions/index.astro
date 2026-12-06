@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const propositions = (await getCollection('propositions', ({ data }) => !data.brouillon))
+  .sort((a, b) => a.data.ordre - b.data.ordre);
+
+// Regroupement par thème, dans l'ordre alphabétique.
+const parTheme = new Map<string, typeof propositions>();
+for (const p of propositions) {
+  const liste = parTheme.get(p.data.theme) ?? [];
+  liste.push(p);
+  parTheme.set(p.data.theme, liste);
+}
+const themes = [...parTheme.keys()].sort((a, b) => a.localeCompare(b, 'fr'));
+---
+<Base titre="Propositions" description="Toutes les propositions, classées par thème.">
+  <h1>Toutes les propositions</h1>
+  {themes.map((theme) => (
+    <section>
+      <h2>{theme}</h2>
+      <ul class="cartes">
+        {parTheme.get(theme)!.map((p) => (
+          <li class="carte">
+            <h3><a href={`/propositions/${p.id}/`}>{p.data.titre}</a></h3>
+            <p>{p.data.resume}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

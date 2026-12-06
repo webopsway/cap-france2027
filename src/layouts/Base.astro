@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  titre: string;
+  description?: string;
+}
+const { titre, description = 'Propositions pour l’élection présidentielle de 2027.' } = Astro.props;
+const titreComplet = titre === 'Accueil' ? 'Cap France 2027' : `${titre} | Cap France 2027`;
+const canonique = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <header class="site">
+      <div class="conteneur">
+        <a class="logo" href="/">Cap France 2027</a>
+        <nav aria-label="Navigation principale">
+          <ul>
+            <li><a href="/">Accueil</a></li>
+            <li><a href="/propositions/">Propositions</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenu" class="conteneur">
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="conteneur">
+        <p><a href="/mentions-legales/">Mentions légales</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

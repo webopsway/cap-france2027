@@ -1,0 +1,72 @@
+name: Build et publication
+
+# À chaque push sur main : on construit le site statique, puis on publie
+# le résultat (dossier dist/) sur la branche "deploy". Le serveur o2switch
+# récupère lui-même cette branche via une tâche cron (voir deploy/).
+# Aucun identifiant o2switch n'est stocké sur GitHub.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build
+      - name: Vérifier l'absence de script ou style en ligne (CSP)
+        run: |
+          if grep -rlE '<script(\s[^>]*)?>[^<]+</script>|<style|style="' dist --include='*.html'; then
+            echo "::error::Script ou style en ligne détecté : il serait bloqué par la CSP du .htaccess."
+            exit 1
+          fi
+      - name: Ajouter la version publiée
+        run: echo "${GITHUB_SHA}" > dist/VERSION.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: dist/
+          include-hidden-files: true
+          retention-days: 7
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: site
+      - name: Publier sur la branche deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd site
+          git init -q -b deploy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publication de ${GITHUB_SHA}"
+          git push -q --force \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            deploy:deploy

@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const propositions = (await getCollection('propositions', ({ data }) => !data.brouillon))
+  .sort((a, b) => a.data.ordre - b.data.ordre)
+  .slice(0, 6);
+---
+<Base titre="Accueil">
+  <h1>Cap France 2027</h1>
+  <p>
+    Des propositions concrètes et sourcées pour l’élection présidentielle de 2027.
+    <!-- Texte d'accueil à rédiger. -->
+  </p>
+  <h2>Propositions à la une</h2>
+  <ul class="cartes">
+    {propositions.map((p) => (
+      <li class="carte">
+        <span class="theme">{p.data.theme}</span>
+        <h3><a href={`/propositions/${p.id}/`}>{p.data.titre}</a></h3>
+        <p>{p.data.resume}</p>
+      </li>
+    ))}
+  </ul>
+  <p><a href="/propositions/">Voir toutes les propositions</a></p>
+</Base>

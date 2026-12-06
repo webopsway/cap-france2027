@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const propositions = await getCollection('propositions', ({ data }) => !data.brouillon);
+  return propositions.map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+<Base titre={p.data.titre} description={p.data.resume}>
+  <article>
+    <span class="theme">{p.data.theme}</span>
+    <h1>{p.data.titre}</h1>
+    <p><strong>{p.data.resume}</strong></p>
+    <Content />
+    {p.data.sources.length > 0 && (
+      <section class="sources">
+        <h2>Sources</h2>
+        <ul>
+          {p.data.sources.map((s) => (
+            <li><a href={s.url} rel="noopener noreferrer">{s.titre}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+  <p><a href="/propositions/">← Toutes les propositions</a></p>
+</Base>

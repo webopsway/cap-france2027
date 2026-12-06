@@ -1,0 +1,5 @@
+# Fichiers générés par Astro avec une empreinte dans leur nom :
+# leur contenu ne change jamais, on peut les garder 1 an en cache.
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</IfModule>

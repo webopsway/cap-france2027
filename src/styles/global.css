@@ -1,0 +1,30 @@
+:root {
+  --bleu: #1f3a93;
+  --rouge: #c0392b;
+  --texte: #1c1c1c;
+  --fond: #ffffff;
+  --gris: #5c5c5c;
+  --bord: #e2e2e2;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texte);
+  background: var(--fond);
+  line-height: 1.6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--bleu); }
+a:focus-visible { outline: 3px solid var(--rouge); outline-offset: 2px; }
+.lien-evitement { position: absolute; left: -9999px; }
+.lien-evitement:focus { left: 1rem; top: 1rem; background: #fff; padding: .5rem; }
+.conteneur { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
+header.site { border-bottom: 4px solid var(--bleu); }
+header.site .conteneur { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; }
+header.site .logo { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--texte); }
+header.site nav ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; }
+main { padding-block: 2rem; min-height: 60vh; }
+footer.site { border-top: 1px solid var(--bord); color: var(--gris); font-size: .9rem; padding-block: 1.5rem; }
+.cartes { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.carte { border: 1px solid var(--bord); border-radius: .5rem; padding: 1rem; }
+.carte h3 { margin-top: 0; font-size: 1.1rem; }
+.theme { display: inline-block; font-size: .8rem; color: var(--bleu); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.sources { font-size: .9rem; color: var(--gris); }
